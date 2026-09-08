@@ -46,7 +46,7 @@ export const siteConfig = {
   whatsappDisplay: "0546 961 01 31",
   whatsappRaw: "905469610131",
   
-  address: "Demirhendek Cad., No:158, Siteler, Altındağ / Ankara",
+  address: "Demirhendek Cad., No:162, Siteler, Altındağ / Ankara",
   coordinates: {
     lat: 39.954087,
     lng: 32.905199
