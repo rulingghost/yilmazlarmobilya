@@ -27,6 +27,38 @@ export function HomePage({ products, onSelectProduct, setActivePage, setSelected
         setSelectedCategory={setSelectedCategory} 
       />
 
+      {/* Official Brand Badges Bar (Directly Above Featured Products) */}
+      <section className="container" style={{ marginBottom: '2.5rem' }}>
+        <div className="home-brand-badges">
+          {siteConfig.brandBadges.map((badge, idx) => (
+            <a 
+              key={idx} 
+              href={badge.link || '#'} 
+              target={badge.link ? "_blank" : "_self"}
+              rel="noopener noreferrer"
+              className="home-brand-badge-item"
+              title={`${badge.name} - ${badge.subtitle}`}
+            >
+              <div className="home-brand-badge-icon">
+                {badge.logo ? (
+                  <img 
+                    src={badge.logo} 
+                    alt={`${badge.name} Logo`} 
+                    className="home-brand-badge-logo" 
+                  />
+                ) : (
+                  <Award size={20} />
+                )}
+              </div>
+              <div className="home-brand-badge-text">
+                <div className="home-brand-badge-name">{badge.name}</div>
+                <div className="home-brand-badge-sub">{badge.subtitle}</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
       {/* Popular Showcase Products (Directly Visible First on Mobile) */}
       <section className="container" style={{ marginBottom: '3.5rem' }}>
         <div className="products-header">
@@ -249,6 +281,69 @@ export function HomePage({ products, onSelectProduct, setActivePage, setSelected
           border-radius: var(--radius-full);
         }
 
+        /* Home Brand Badges Bar */
+        .home-brand-badges {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1.25rem;
+          background: linear-gradient(135deg, #241F1B 0%, #1A1815 100%);
+          padding: 1.25rem 1.75rem;
+          border-radius: var(--radius-md);
+          border: 1px solid rgba(212, 175, 55, 0.25);
+          box-shadow: var(--shadow-sm);
+        }
+        .home-brand-badge-item {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 1rem;
+          text-decoration: none;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(212, 175, 55, 0.22);
+          padding: 0.7rem 1.25rem;
+          border-radius: var(--radius-md, 10px);
+          transition: all 0.25s ease;
+        }
+        .home-brand-badge-item:hover {
+          background: rgba(255, 255, 255, 0.09);
+          border-color: rgba(212, 175, 55, 0.55);
+          transform: translateY(-2px);
+          box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+        .home-brand-badge-icon {
+          height: 42px;
+          min-width: 95px;
+          max-width: 125px;
+          background: #FFFFFF;
+          border-radius: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 4px 10px;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+          overflow: hidden;
+          flex-shrink: 0;
+        }
+        .home-brand-badge-logo {
+          max-width: 100%;
+          max-height: 28px;
+          width: auto;
+          height: auto;
+          object-fit: contain;
+          display: block;
+        }
+        .home-brand-badge-name {
+          color: #FFF;
+          font-weight: 700;
+          font-size: 0.98rem;
+          letter-spacing: 0.2px;
+        }
+        .home-brand-badge-sub {
+          color: #B8ADA2;
+          font-size: 0.8rem;
+          margin-top: 1px;
+        }
+
         /* Features Grid */
         .features-grid {
           display: grid;
@@ -416,6 +511,15 @@ export function HomePage({ products, onSelectProduct, setActivePage, setSelected
           .hero-badge-glass, .hero-badge-primary {
             font-size: 0.7rem;
             padding: 0.2rem 0.6rem;
+          }
+          .home-brand-badges {
+            grid-template-columns: 1fr;
+            padding: 1rem;
+            gap: 0.75rem;
+          }
+          .home-brand-badge-item {
+            justify-content: flex-start;
+            padding: 0.6rem 1rem;
           }
           .features-grid {
             grid-template-columns: 1fr;

@@ -24,37 +24,6 @@ export function Footer({ setActivePage, lastUpdateInfo, onOpenAdminSync }) {
   return (
     <footer className="site-footer">
       <div className="container">
-        
-        {/* Brand Badges Bar */}
-        <div className="footer-badges">
-          {siteConfig.brandBadges.map((badge, idx) => (
-            <a 
-              key={idx} 
-              href={badge.link || '#'} 
-              target={badge.link ? "_blank" : "_self"}
-              rel="noopener noreferrer"
-              className="footer-badge-item"
-              title={`${badge.name} - ${badge.subtitle}`}
-            >
-              <div className="footer-badge-icon">
-                {badge.logo ? (
-                  <img 
-                    src={badge.logo} 
-                    alt={`${badge.name} Logo`} 
-                    className="footer-badge-logo-img" 
-                  />
-                ) : (
-                  <Award size={20} />
-                )}
-              </div>
-              <div className="footer-badge-text-box">
-                <div className="footer-badge-name">{badge.name}</div>
-                <div className="footer-badge-sub">{badge.subtitle}</div>
-              </div>
-            </a>
-          ))}
-        </div>
-
         <div className="footer-grid">
           {/* Brand Info */}
           <div>

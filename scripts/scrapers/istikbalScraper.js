@@ -202,8 +202,11 @@ async function enrichProductDetail(sourceUrl, fallbackCategory) {
 
                 // Never list items that lack real images or have İstikbal placeholders
                 if (!modImage || modImage.includes('gorsel-hazirlaniyor') || modImage.includes('no-image') || modImage.includes('placeholder')) {
-                  return;
+                  continue;
                 }
+
+                const activeUnitPrice = (mod.discounted_price && mod.discounted_price > 0) ? mod.discounted_price : (mod.price || 0);
+                const oldUnitPrice = (mod.discounted_price && mod.price && mod.discounted_price < mod.price) ? mod.price : null;
 
                 bundleItems.push({
                   id: String(mod.product_id || id),
@@ -211,9 +214,9 @@ async function enrichProductDetail(sourceUrl, fallbackCategory) {
                   sku: mod.sku || '',
                   defaultQty: defaultQty,
                   quantity: defaultQty,
-                  price: mod.price || 0,
-                  originalPrice: (mod.discounted_price && mod.discounted_price < mod.price) ? mod.price : null,
-                  totalPrice: (mod.price || 0) * defaultQty,
+                  price: activeUnitPrice,
+                  originalPrice: oldUnitPrice,
+                  totalPrice: activeUnitPrice * defaultQty,
                   image: modImage,
                   images: modImages,
                   dimensions,
@@ -241,6 +244,24 @@ async function enrichProductDetail(sourceUrl, fallbackCategory) {
         const arr = JSON.parse(raw);
         const dimensionVariants = arr.filter(c => /^[0-9]+/.test(c.name) || c.name.includes('X') || c.name.includes('x'));
         if (dimensionVariants.length > 0) {
+          let variantApiData = {};
+          try {
+            const vIds = dimensionVariants.map(dv => String(dv.id));
+            const vParams = new URLSearchParams();
+            vParams.append('action', '1');
+            vParams.append('ids', encodeURIComponent(JSON.stringify(vIds)));
+            const vRes = await axios.post('https://s2.digitalfikirler.com/istikbal/request.php', vParams, {
+              headers: {
+                'User-Agent': HEADERS['User-Agent'],
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+              },
+              timeout: 10000
+            });
+            if (vRes.data && typeof vRes.data === 'object') {
+              variantApiData = vRes.data;
+            }
+          } catch (_) {}
+
           const sizeRatios = {
             '90X190': 1.0, '90x190': 1.0,
             '100X200': 1.05, '100x200': 1.05,
@@ -249,17 +270,25 @@ async function enrichProductDetail(sourceUrl, fallbackCategory) {
             '150X200': 1.40, '150x200': 1.40, '150': 1.0,
             '160X200': 1.48, '160x200': 1.48, '160': 1.06,
             '180X200': 1.63, '180x200': 1.63, '180': 1.14,
-            '200X200': 1.81, '200x200': 1.81
+            '200X200': 2.0, '200x200': 1.81
           };
           const baseP = authoritativePrice || 15000;
           for (const dv of dimensionVariants) {
             const cleanN = dv.name.trim();
             const ratio = sizeRatios[cleanN] || 1.0;
+            const apiV = variantApiData[String(dv.id)];
+            const realPrice = (apiV && (apiV.discounted_price || apiV.price))
+              ? (apiV.discounted_price || apiV.price)
+              : Math.round(baseP * ratio);
+            const realOrig = (apiV && apiV.discounted_price && apiV.price && apiV.discounted_price < apiV.price)
+              ? apiV.price
+              : (installmentPrice ? Math.round(installmentPrice * ratio) : null);
+
             variants.push({
               id: String(dv.id),
               name: cleanN,
-              price: Math.round(baseP * ratio),
-              originalPrice: installmentPrice ? Math.round(installmentPrice * ratio) : null,
+              price: realPrice,
+              originalPrice: realOrig,
               url: dv.url
             });
           }

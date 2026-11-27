@@ -79,6 +79,8 @@ export function enrichAllSetBundles(products) {
           seenNames.add(simpleName);
           uniquePieces.push(pc);
         }
+      });
+
       // Filter out pieces that lack real images or have İstikbal placeholders
       const validPieces = uniquePieces.filter(pc => {
         const img = (pc.images && pc.images[0]) || pc.image;
